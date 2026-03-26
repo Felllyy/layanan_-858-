@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layanan *858#</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .container {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 32px;
+    max-width: 820px;
+    width: 100%;
+    align-items: start;
+  }
+  .phone-wrap { position: sticky; top: 24px; }
+  .phone {
+    background: #1a1a1a;
+    border-radius: 36px;
+    padding: 16px 14px 24px;
+    border: 1px solid #2e2e2e;
+    box-shadow: 0 20px 50px #00000088;
+  }
+  .phone-top { display: flex; justify-content: center; margin-bottom: 14px; }
+  .pill {
+    width: 60px; height: 14px;
+    background: #222; border-radius: 10px; border: 1px solid #333;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pill-cam { width: 6px; height: 6px; border-radius: 50%; background: #2a2a2a; border: 1px solid #3a3a3a; }
+  .screen { background: #000; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .screen-bar {
+    padding: 8px 14px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: #555;
+  }
+  .signal { display: flex; gap: 2px; align-items: flex-end; }
+  .sig { width: 3px; background: #555; border-radius: 1px; }
+  .screen-title {
+    background: #0d0d0d;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; color: #888; padding: 6px;
+    text-transform: uppercase;
+    border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a;
+  }
+  .screen-body {
+    padding: 14px 14px 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+    line-height: 1.8; color: #fff; white-space: pre-wrap;
+    min-height: 200px; overflow-y: auto;
+  }
+  .screen-msg {
+    padding: 0 14px 6px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    color: #ef4444; min-height: 18px;
+  }
+  .screen-input-row {
+    display: flex; align-items: center;
+    border-top: 1px solid #1a1a1a; padding: 8px 12px;
+  }
+  .screen-input-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    color: #fff; caret-color: #fff;
+  }
+  .screen-input-row input::placeholder { color: #444; }
+  .screen-input-row button {
+    background: none; border: none; color: #666; font-size: 13px;
+    cursor: pointer; padding: 0 2px; transition: color 0.15s;
+  }
+  .screen-input-row button:hover { color: #fff; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .key {
+    background: #222; border: none; border-radius: 12px;
+    color: #fff; font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px; font-weight: 500;
+    padding: 13px 0 11px; text-align: center;
+    cursor: pointer; transition: background 0.1s, transform 0.1s;
+    user-select: none; -webkit-tap-highlight-color: transparent; line-height: 1;
+  }
+  .key sub { display: block; font-size: 7px; letter-spacing: 1px; color: #666; margin-top: 2px; }
+  .key:hover { background: #2d2d2d; }
+  .key:active { background: #333; transform: scale(0.95); }
+  .key.sym { color: #aaa; }
+  .key.del { color: #888; font-size: 16px; }
+  .key.call { background: #22c55e; color: #fff; }
+  .key.call:hover { background: #16a34a; }
+  .key.call:active { background: #15803d; }
+  .key.end { background: #222; color: #777; font-size: 14px; }
+  .panel { display: flex; flex-direction: column; gap: 14px; }
+  .panel h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .panel h1 span { color: #22c55e; }
+  .panel > p { font-size: 12px; color: #555; margin-top: 2px; margin-bottom: 4px; }
+  .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 14px; padding: 16px 18px; }
+  .card-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #444; margin-bottom: 12px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: #222; border-radius: 10px; padding: 10px 12px; }
+  .tile.full { grid-column: 1 / -1; }
+  .tile-label { font-size: 10px; color: #555; margin-bottom: 3px; }
+  .tile-value { font-size: 15px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; color: #fff; }
+  .tile-value.green { color: #22c55e; }
+  .tile-value.muted { color: #888; font-size: 12px; font-weight: 400; }
+  .empty-msg { font-size: 12px; color: #444; text-align: center; padding: 8px 0; }
+  .paket-list { display: flex; flex-direction: column; gap: 6px; }
+  .paket-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #222; border-radius: 10px; padding: 10px 14px;
+    cursor: pointer; transition: background 0.15s; border: 1px solid transparent;
+  }
+  .paket-row:hover { background: #2a2a2a; border-color: #3a3a3a; }
+  .paket-left { display: flex; align-items: center; gap: 10px; }
+  .paket-num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #555; width: 16px; }
+  .paket-nama { font-weight: 600; font-size: 14px; }
+  .paket-masa { font-size: 11px; color: #555; }
+  .paket-harga { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #22c55e; }
+  .quick-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qbtn {
+    background: #222; border: 1px solid #2a2a2a; border-radius: 8px;
+    color: #aaa; font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+    padding: 7px 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .qbtn:hover { background: #2a2a2a; color: #fff; border-color: #3a3a3a; }
+  .qbtn.hi { color: #22c55e; border-color: #1a3a22; }
+  .qbtn.hi:hover { background: #0f2018; border-color: #22c55e; }
+  .riwayat-list { list-style: none; }
+  .riwayat-item { display: flex; justify-content: space-between; padding: 8px 0; font-size: 12px; border-bottom: 1px solid #222; }
+  .riwayat-item:last-child { border-bottom: none; }
+  .riwayat-label { color: #888; }
+  .riwayat-amt { font-family: 'IBM Plex Mono', monospace; color: #ef4444; }
+  .reset-form { margin-top: 4px; }
+  .reset-btn {
+    background: transparent; border: 1px solid #2a2a2a; color: #555;
+    font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+    padding: 9px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  }
+  .reset-btn:hover { border-color: #ef4444; color: #ef4444; }
+  @media (max-width: 620px) {
+    .container { grid-template-columns: 1fr; max-width: 320px; }
+    .phone-wrap { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- PHONE -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-top">
+        <div class="pill"><div class="pill-cam"></div><div class="pill-cam"></div></div>
+      </div>
+      <div class="screen">
+        <div class="screen-bar">
+          <span>Telkom Mobile</span>
+          <span id="clock">--:--</span>
+          <div class="signal">
+            <div class="sig" style="height:4px"></div>
+            <div class="sig" style="height:6px"></div>
+            <div class="sig" style="height:9px"></div>
+            <div class="sig" style="height:12px"></div>
+          </div>
+        </div>
+        <div class="screen-title">{{.Screen.Title}}</div>
+        <div class="screen-body" id="screenBody">{{.Screen.Body}}</div>
+        {{if .Message}}<div class="screen-msg">⚠ {{.Message}}</div>{{else}}<div class="screen-msg"></div>{{end}}
+        <form method="POST" action="/" id="inputForm">
+          <div class="screen-input-row">
+            <input type="text" name="input" id="mainInput"
+              placeholder="{{.Screen.Hint}}" autocomplete="off" autofocus>
+            <button type="submit">▶</button>
+          </div>
+        </form>
+      </div>
+      <div class="keypad">
+        <div class="key" onclick="pressKey('1')">1</div>
+        <div class="key" onclick="pressKey('2')">2<sub>ABC</sub></div>
+        <div class="key" onclick="pressKey('3')">3<sub>DEF</sub></div>
+        <div class="key" onclick="pressKey('4')">4<sub>GHI</sub></div>
+        <div class="key" onclick="pressKey('5')">5<sub>JKL</sub></div>
+        <div class="key" onclick="pressKey('6')">6<sub>MNO</sub></div>
+        <div class="key" onclick="pressKey('7')">7<sub>PQRS</sub></div>
+        <div class="key" onclick="pressKey('8')">8<sub>TUV</sub></div>
+        <div class="key" onclick="pressKey('9')">9<sub>WXYZ</sub></div>
+        <div class="key sym" onclick="pressKey('*')">*</div>
+        <div class="key" onclick="pressKey('0')">0</div>
+        <div class="key sym" onclick="pressKey('#')">#</div>
+        <div class="key del" onclick="pressKey('DEL')">⌫</div>
+        <div class="key call" onclick="document.getElementById('inputForm').submit()">✆</div>
+        <div class="key end" onclick="setInput('0')">↩</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+    <div>
+      <h1>Layanan <span>*858#</span></h1>
+      <p>Simulasi USSD — Pulsa &amp; Kuota</p>
+    </div>
+
+    <!-- Info User -->
+    <div class="card">
+      <div class="card-label">Info Pelanggan</div>
+      {{if .User}}
+      <div class="info-grid">
+        <div class="tile full">
+          <div class="tile-label">Nomor</div>
+          <div class="tile-value">{{.User.Nomor}}</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Saldo Pulsa</div>
+          <div class="tile-value green">Rp {{formatRupiah .User.Pulsa}}</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label">Sisa Kuota</div>
+          <div class="tile-value">{{printf "%.1f" .User.Kuota}} GB</div>
+        </div>
+        <div class="tile full">
+          <div class="tile-label">Masa Aktif</div>
+          <div class="tile-value muted">{{.User.MasaAktif}}</div>
+        </div>
+      </div>
+      {{else}}
+      <div class="empty-msg">Masukkan nomor HP untuk melihat info</div>
+      {{end}}
+    </div>
+
+    <!-- Paket (hanya muncul di menu beli_kuota) -->
+    {{if eq .Screen.Title "BELI KUOTA"}}
+    <div class="card">
+      <div class="card-label">Pilih Paket</div>
+      <div class="paket-list">
+        <div class="paket-row" onclick="setAndSubmit('1')">
+          <div class="paket-left"><span class="paket-num">1.</span><div><div class="paket-nama">1 GB</div><div class="paket-masa">7 hari</div></div></div>
+          <div class="paket-harga">Rp 10.000</div>
+        </div>
+        <div class="paket-row" onclick="setAndSubmit('2')">
+          <div class="paket-left"><span class="paket-num">2.</span><div><div class="paket-nama">3 GB</div><div class="paket-masa">14 hari</div></div></div>
+          <div class="paket-harga">Rp 25.000</div>
+        </div>
+        <div class="paket-row" onclick="setAndSubmit('3')">
+          <div class="paket-left"><span class="paket-num">3.</span><div><div class="paket-nama">5 GB</div><div class="paket-masa">30 hari</div></div></div>
+          <div class="paket-harga">Rp 35.000</div>
+        </div>
+        <div class="paket-row" onclick="setAndSubmit('4')">
+          <div class="paket-left"><span class="paket-num">4.</span><div><div class="paket-nama">10 GB</div><div class="paket-masa">30 hari</div></div></div>
+          <div class="paket-harga">Rp 60.000</div>
+        </div>
+      </div>
+    </div>
+    {{end}}
+
+    <!-- Riwayat -->
+    {{if .Riwayat}}
+    <div class="card">
+      <div class="card-label">Riwayat Transaksi</div>
+      <ul class="riwayat-list">
+        {{range .Riwayat}}
+        <li class="riwayat-item">
+          <span class="riwayat-label">{{.Keterangan}}</span>
+          <span class="riwayat-amt">-Rp {{formatRupiah .Jumlah}}</span>
+        </li>
+        {{end}}
+      </ul>
+    </div>
+    {{end}}
+
+    <!-- Menu Cepat -->
+    {{if .User}}
+    <div class="card">
+      <div class="card-label">Menu Cepat</div>
+      <div class="quick-wrap">
+        <button class="qbtn hi" onclick="setAndSubmit('*858#')">*858#</button>
+        <button class="qbtn" onclick="setAndSubmit('1')">1 – Cek Pulsa</button>
+        <button class="qbtn" onclick="setAndSubmit('2')">2 – Cek Kuota</button>
+        <button class="qbtn" onclick="setAndSubmit('3')">3 – Beli Kuota</button>
+        <button class="qbtn" onclick="setAndSubmit('0')">0 – Menu</button>
+        <button class="qbtn" onclick="setAndSubmit('9')">9 – Keluar</button>
+      </div>
+    </div>
+    {{end}}
+
+    <form method="POST" action="/reset" class="reset-form">
+      <button type="submit" class="reset-btn">⟳ Reset Simulasi</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function pressKey(val) {
+  const inp = document.getElementById('mainInput');
+  if (!inp) return;
+  inp.value = val === 'DEL' ? inp.value.slice(0, -1) : inp.value + val;
+  inp.focus();
+}
+function setInput(val) {
+  const inp = document.getElementById('mainInput');
+  if (inp) { inp.value = val; inp.focus(); }
+}
+function setAndSubmit(val) {
+  const inp = document.getElementById('mainInput');
+  if (inp) inp.value = val;
+  document.getElementById('inputForm').submit();
+}
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+}
+setInterval(tick, 1000); tick();
+window.addEventListener('load', () => {
+  const sc = document.getElementById('screenBody');
+  if (sc) sc.scrollTop = sc.scrollHeight;
+});
+</script>
+</body>
+</html>
